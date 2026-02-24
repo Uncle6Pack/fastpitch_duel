@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🥎 Fastpitch Duel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;600;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0e0816;
+    --navy2: #130d20;
+    --navy3: #1e1238;
+    --amber: #f5a623;
+    --amber2: #ffd080;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --chalk: #e8e0c8;
+    --chalk2: #c8bfa0;
+    --blue-light: #e040fb;
+    --grass: #1a3a1a;
+    --grass2: #244d24;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--chalk);
+    font-family: 'Oswald', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(180,80,255,0.1) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,255,255,0.012) 40px, rgba(255,255,255,0.012) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,255,255,0.012) 40px, rgba(255,255,255,0.012) 41px);
+  }
+
+  .app { max-width: 480px; margin: 0 auto; padding: 16px; padding-top: 20px; }
+
+  /* SCOREBOARD */
+  .scoreboard {
+    background: var(--navy2);
+    border: 2px solid var(--amber);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 0 24px rgba(180,80,255,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+  .scoreboard::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, transparent, transparent 8px, rgba(245,166,35,0.03) 8px, rgba(245,166,35,0.03) 9px);
+    pointer-events: none;
+  }
+
+  .sb-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--amber);
+    text-align: center;
+    margin-bottom: 10px;
+    opacity: 0.8;
+  }
+
+  .sb-scores {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .team-score {
+    text-align: center;
+  }
+  .team-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--chalk2);
+    display: block;
+  }
+  .score-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 44px;
+    line-height: 1;
+    color: var(--amber2);
+    text-shadow: 0 0 20px rgba(245,166,35,0.4);
+    display: block;
+  }
+  .vs { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--chalk2); opacity: 0.5; }
+
+  .sb-count {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(245,166,35,0.2);
+  }
+  .count-item { text-align: center; }
+  .count-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--chalk2);
+    display: block;
+    opacity: 0.6;
+  }
+  .count-dots { display: flex; gap: 5px; justify-content: center; margin-top: 4px; }
+  .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    transition: all 0.2s;
+  }
+  .dot.balls.lit { background: var(--green); border-color: var(--green); box-shadow: 0 0 6px var(--green); }
+  .dot.strikes.lit { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .dot.outs.lit { background: var(--red); border-color: var(--red); box-shadow: 0 0 6px var(--red); }
+
+  /* INNING / PHASE HEADER */
+  .phase-banner {
+    background: linear-gradient(135deg, var(--navy3), var(--navy2));
+    border: 1px solid rgba(245,166,35,0.3);
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .phase-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--amber);
+  }
+  .inning-info {
+    font-size: 12px;
+    color: var(--chalk2);
+    letter-spacing: 1px;
+    opacity: 0.7;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--navy2);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--amber);
+    margin-bottom: 12px;
+    opacity: 0.8;
+  }
+
+  /* ZONE GRID */
+  .zone-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 6px;
+    max-width: 300px;
+    margin: 0 auto 12px;
+    position: relative;
+  }
+  .zone-grid::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border: 2px dashed rgba(245,166,35,0.2);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  .zone-label-row {
+    display: grid;
+    grid-template-columns: auto repeat(3, 1fr);
+    max-width: 300px;
+    margin: 0 auto 4px;
+    padding-left: 0;
+    gap: 6px;
+  }
+  .zone-col-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--chalk2);
+    opacity: 0.5;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .zone-side-labels {
+    position: absolute;
+    left: -52px;
+    top: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+  }
+  .zone-row-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--chalk2);
+    opacity: 0.5;
+    text-transform: uppercase;
+    writing-mode: horizontal-tb;
+    text-align: right;
+    padding-right: 4px;
+  }
+
+  .zone-btn {
+    aspect-ratio: 1;
+    background: var(--navy3);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    color: var(--chalk);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    position: relative;
+    min-height: 60px;
+  }
+  .zone-btn:hover:not(:disabled) {
+    background: var(--navy3);
+    border-color: var(--amber);
+    color: var(--amber);
+    transform: scale(1.05);
+    box-shadow: 0 0 12px rgba(245,166,35,0.2);
+  }
+  .zone-btn.selected {
+    background: rgba(245,166,35,0.15);
+    border-color: var(--amber);
+    color: var(--amber2);
+    box-shadow: 0 0 16px rgba(245,166,35,0.3);
+  }
+  .zone-btn:disabled { opacity: 0.4; cursor: default; }
+  .zone-btn.zone-center {
+    border-color: rgba(245,166,35,0.35);
+    background: rgba(245,166,35,0.06);
+  }
+  .zone-btn.zone-center .zone-name { color: var(--amber); opacity: 0.7; }
+  .zone-btn.zone-center::after { content: '★'; position:absolute; top:3px; right:5px; font-size:8px; color:var(--amber); opacity:0.5; }
+  .zone-btn .zone-name {
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    color: var(--chalk2);
+    opacity: 0.5;
+    position: absolute;
+    bottom: 4px;
+    left: 0; right: 0;
+    text-align: center;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 300;
+  }
+
+  /* BUTTONS ROW */
+  .btn-row {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .btn-row.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .btn-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+  .btn {
+    padding: 11px 8px;
+    border-radius: 4px;
+    border: 1.5px solid transparent;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .btn-primary {
+    background: var(--amber);
+    color: var(--navy);
+    border-color: var(--amber);
+  }
+  .btn-primary:hover { background: var(--amber2); box-shadow: 0 0 16px rgba(245,166,35,0.4); }
+  .btn-primary:disabled { opacity: 0.4; cursor: default; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--chalk);
+    border-color: rgba(255,255,255,0.2);
+  }
+  .btn-ghost:hover { border-color: var(--chalk); }
+  .btn-ghost.selected {
+    background: rgba(255,255,255,0.1);
+    border-color: var(--chalk);
+    color: var(--amber2);
+  }
+
+  .btn-speed {
+    background: var(--navy3);
+    color: var(--chalk2);
+    border-color: rgba(255,255,255,0.1);
+    font-size: 12px;
+  }
+  .btn-speed:hover { border-color: var(--blue-light); color: var(--blue-light); }
+  .btn-speed.selected { background: rgba(74,144,217,0.15); border-color: var(--blue-light); color: #7db8e8; }
+
+  .btn-big {
+    padding: 16px;
+    font-size: 15px;
+    letter-spacing: 2px;
+    width: 100%;
+  }
+
+  .btn-danger {
+    background: rgba(231,76,60,0.1);
+    color: var(--red);
+    border-color: rgba(231,76,60,0.3);
+  }
+  .btn-danger:hover { background: rgba(231,76,60,0.2); border-color: var(--red); }
+
+  /* FOG SCREEN */
+  .fog-screen {
+    background: var(--navy);
+    border: 2px solid rgba(245,166,35,0.3);
+    border-radius: 8px;
+    padding: 32px 16px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .fog-icon { font-size: 48px; margin-bottom: 12px; display: block; }
+  .fog-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 3px;
+    color: var(--amber);
+    margin-bottom: 8px;
+  }
+  .fog-sub { font-size: 13px; color: var(--chalk2); line-height: 1.5; opacity: 0.7; margin-bottom: 20px; }
+
+  /* RESULT */
+  .result-display {
+    text-align: center;
+    padding: 20px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    animation: resultPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes resultPop {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .result-hr { background: linear-gradient(135deg, rgba(245,166,35,0.25), rgba(255,208,128,0.1)); border: 2px solid var(--amber); }
+  .result-hit { background: linear-gradient(135deg, rgba(46,204,113,0.2), transparent); border: 2px solid var(--green); }
+  .result-out { background: linear-gradient(135deg, rgba(231,76,60,0.15), transparent); border: 2px solid var(--red); }
+  .result-strike { background: linear-gradient(135deg, rgba(74,144,217,0.15), transparent); border: 2px solid var(--blue-light); }
+  .result-ball { background: linear-gradient(135deg, rgba(255,255,255,0.05), transparent); border: 2px solid rgba(255,255,255,0.2); }
+  .result-foul { background: linear-gradient(135deg, rgba(245,166,35,0.1), transparent); border: 2px solid rgba(245,166,35,0.4); }
+
+  .result-emoji { font-size: 40px; display: block; margin-bottom: 8px; }
+  .result-headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px;
+    letter-spacing: 3px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .result-hr .result-headline { color: var(--amber2); }
+  .result-hit .result-headline { color: var(--green); }
+  .result-out .result-headline { color: var(--red); }
+  .result-strike .result-headline { color: var(--blue-light); }
+  .result-ball .result-headline { color: var(--chalk); }
+  .result-foul .result-headline { color: var(--amber); }
+  .result-detail { font-size: 12px; color: var(--chalk2); letter-spacing: 1px; opacity: 0.7; }
+
+  /* PITCH LOG */
+  .pitch-log {
+    background: var(--navy2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+  .log-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--chalk2);
+    opacity: 0.5;
+    margin-bottom: 8px;
+  }
+  .log-entry {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    color: var(--chalk2);
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    opacity: 0.7;
+  }
+  .log-entry:last-child { border-bottom: none; }
+  .log-entry .log-result { font-weight: 600; }
+  .log-result-HR { color: var(--amber); }
+  .log-result-HIT { color: var(--green); }
+  .log-result-OUT { color: var(--red); }
+  .log-result-K { color: var(--blue-light); }
+  .log-result-B { color: rgba(255,255,255,0.4); }
+  .log-result-F { color: var(--amber); opacity: 0.7; }
+
+  /* SPECIAL SITUATIONS */
+  .situation-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .tag-nibble { background: rgba(231,76,60,0.15); color: var(--red); border: 1px solid rgba(231,76,60,0.3); }
+  .tag-greenlight { background: rgba(46,204,113,0.15); color: var(--green); border: 1px solid rgba(46,204,113,0.3); }
+
+  /* GAME OVER */
+  .game-over {
+    text-align: center;
+    padding: 30px 20px;
+    background: var(--navy2);
+    border: 2px solid var(--amber);
+    border-radius: 8px;
+    margin-bottom: 14px;
+    box-shadow: 0 0 40px rgba(245,166,35,0.15);
+  }
+  .game-over-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 4px;
+    color: var(--amber);
+    text-shadow: 0 0 30px rgba(245,166,35,0.5);
+  }
+  .game-over-sub {
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--chalk2);
+    margin: 8px 0 24px;
+    opacity: 0.7;
+  }
+
+  .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+    margin: 10px 0;
+  }
+
+  .helper-text {
+    font-size: 11px;
+    color: var(--chalk2);
+    opacity: 0.5;
+    text-align: center;
+    letter-spacing: 0.5px;
+    margin-top: 6px;
+  }
+
+
+  /* ── TOUCH OPTIMIZATIONS ── */
+  * { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button { -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  /* Fullscreen button */
+  .fs-btn {
+    position: fixed;
+    top: 10px; right: 10px;
+    z-index: 999;
+    background: rgba(30,18,56,0.85);
+    border: 1.5px solid rgba(245,166,35,0.4);
+    border-radius: 8px;
+    color: var(--amber);
+    font-size: 18px;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: all 0.15s;
+  }
+  .fs-btn:hover { border-color: var(--amber); background: rgba(245,166,35,0.1); }
+  .fs-btn:active { transform: scale(0.92); }
+
+  /* Bigger tap targets for ALL buttons */
+  .btn { min-height: 48px; }
+  .btn-big { min-height: 56px; font-size: 16px; }
+
+  /* Zone buttons — thumbs need room */
+  .zone-btn { min-height: 70px; border-radius: 6px; }
+  .zone-btn:active:not(:disabled) {
+    transform: scale(0.94);
+    background: rgba(245,166,35,0.2);
+    border-color: var(--amber);
+  }
+
+  /* Speed / pitch type buttons */
+  .btn-speed { min-height: 52px; font-size: 13px; }
+  .btn-ghost { min-height: 52px; }
+
+  /* Active press feedback for primary buttons */
+  .btn-primary:active { transform: scale(0.96); }
+  .btn-ghost:active { transform: scale(0.96); background: rgba(255,255,255,0.08); }
+  .btn-danger:active { transform: scale(0.96); }
+
+  /* Fullscreen: hide scrollbar when in fullscreen */
+  :fullscreen body, :-webkit-full-screen body { overflow-y: auto; }
+  :fullscreen .app, :-webkit-full-screen .app { padding-top: 20px; }
+
+
+  /* ── TOUCH OPTIMISATION ── */
+  * { -webkit-tap-highlight-color: transparent; }
+  button { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+
+  /* Minimum 48px touch target on all interactive elements */
+  .btn        { min-height: 52px; }
+  .btn-big    { min-height: 60px; font-size: 16px; }
+  .zone-btn   { min-height: 68px; }
+
+  /* Larger pitch-type and timing buttons */
+  .btn-speed  { min-height: 54px; font-size: 13px; padding: 12px 6px; }
+  .btn-ghost  { min-height: 54px; font-size: 14px; }
+  .btn-danger { min-height: 54px; }
+
+  /* Active press feedback (works on touch AND mouse) */
+  .btn:active:not(:disabled)      { transform: scale(0.96); opacity: 0.85; }
+  .zone-btn:active:not(:disabled) { transform: scale(0.93); }
+
+  /* Fullscreen button — top-right corner, always visible */
+  .fs-btn {
+    position: fixed;
+    top: 10px; right: 10px;
+    z-index: 999;
+    background: rgba(19,13,32,0.85);
+    border: 1px solid rgba(245,166,35,0.35);
+    border-radius: 8px;
+    color: var(--amber);
+    font-size: 18px;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    backdrop-filter: blur(6px);
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .fs-btn:active { background: rgba(245,166,35,0.2); border-color: var(--amber); }
+
+
+  /* ── PITCH BUTTONS ── */
+  .pitch-grid .btn-speed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 64px;
+    padding: 8px 4px;
+  }
+  .pitch-emoji { font-size: 18px; line-height: 1; }
+  .pitch-name  { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; line-height: 1.1; text-align: center; }
+  .pitch-tip   { font-size: 9px; opacity: 0.5; letter-spacing: 0.3px; text-align: center; line-height: 1; }
+
+  /* Colour-code by category */
+  .btn-speed[data-speed="Fastball"].selected,
+  .btn-speed[data-speed="Rise Ball"].selected    { background: rgba(255,80,80,0.15); border-color: #ff6060; color: #ff9090; }
+  .btn-speed[data-speed="Drop Ball"].selected,
+  .btn-speed[data-speed="Curve"].selected,
+  .btn-speed[data-speed="Slider"].selected       { background: rgba(100,180,255,0.15); border-color: #64b4ff; color: #9fd0ff; }
+  .btn-speed[data-speed="Circle Change"].selected { background: rgba(100,220,160,0.15); border-color: #64dcA0; color: #90ecc0; }
+
+  /* ── TIMING BUTTONS ── */
+  .timing-grid .btn-ghost {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 60px;
+    padding: 8px 4px;
+  }
+  .timing-label { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
+  .timing-sub   { font-size: 9px; opacity: 0.45; letter-spacing: 0.2px; text-align: center; line-height: 1.2; }
+
+  .timing-btn[data-timing="fast"].selected    { background: rgba(255,80,80,0.12); border-color: #ff6060; color: #ff9090; }
+  .timing-btn[data-timing="break"].selected   { background: rgba(100,180,255,0.12); border-color: #64b4ff; color: #9fd0ff; }
+  .timing-btn[data-timing="offspd"].selected  { background: rgba(100,220,160,0.12); border-color: #64dcA0; color: #90ecc0; }
+  @keyframes glow {
+    0%, 100% { text-shadow: 0 0 20px rgba(245,166,35,0.3); }
+    50% { text-shadow: 0 0 40px rgba(245,166,35,0.7); }
+  }
+</style>
+</head>
+<body>
+<button class="fs-btn" id="btn-fs" title="Toggle Fullscreen">⛶</button>
+<div class="app" id="app"></div>
+
+<script>
+const ZONES = [
+  { id: 1, name: "High In",  row: 0, col: 0 },
+  { id: 2, name: "High Mid", row: 0, col: 1 },
+  { id: 3, name: "High Out", row: 0, col: 2 },
+  { id: 4, name: "Mid In",   row: 1, col: 0 },
+  { id: 5, name: "Middle",   row: 1, col: 1 },
+  { id: 6, name: "Mid Out",  row: 1, col: 2 },
+  { id: 7, name: "Low In",   row: 2, col: 0 },
+  { id: 8, name: "Low Mid",  row: 2, col: 1 },
+  { id: 9, name: "Low Out",  row: 2, col: 2 },
+];
+
+function adjacentZones(z) {
+  const zone = ZONES.find(x => x.id === z);
+  return ZONES.filter(x => x.id !== z &&
+    Math.abs(x.row - zone.row) <= 1 &&
+    Math.abs(x.col - zone.col) <= 1
+  ).map(x => x.id);
+}
+
+const INITIAL_STATE = {
+  phase: 'pitcher', // pitcher | fog | hitter | result | gameover
+  balls: 0, strikes: 0, outs: 0,
+  inning: 1, half: 'top', // top=pitcher bats, bottom=hitter bats
+  score: { pitcher: 0, hitter: 0 },
+  pitcherZone: null, pitcherSpeed: null, pitcherNibble: false,
+  hitterZone: null, hitterTiming: null, hitterGreenLight: false,
+  result: null,
+  pitchLog: [],
+  bases: [false, false, false], // 1st, 2nd, 3rd
+  maxInnings: 3,
+};
+
+let S = JSON.parse(JSON.stringify(INITIAL_STATE));
+
+function isAdjacent(z1, z2) { return adjacentZones(z1).includes(z2); }
+
+function computeResult() {
+  const { pitcherZone, pitcherSpeed, pitcherNibble, hitterZone, hitterTiming, balls, strikes, hitterGreenLight } = S;
+  // Each pitch belongs to a speed category; batter wins by matching it
+  const PITCH_CATS = {
+    'Fastball': 'fast', 'Rise Ball': 'fast',
+    'Drop Ball': 'break', 'Curve': 'break', 'Slider': 'break',
+    'Circle Change': 'offspd',
+  };
+  const pitchCat = PITCH_CATS[pitcherSpeed] || 'fast';
+  const timingMatch = hitterTiming === pitchCat;
+  const zoneMatch = pitcherZone === hitterZone;
+  const adjacentMatch = isAdjacent(pitcherZone, hitterZone);
+
+  if (pitcherNibble) {
+    // Nibble pitch: ball or weak contact only
+    if (zoneMatch) return { type: 'foul', label: 'FOUL BALL', emoji: '⚾', detail: 'Caught the corner — Foul tip!' };
+    if (pitchCat === 'fast' && hitterTiming !== 'fast') return { type: 'strike', label: 'STRIKE!', emoji: '🔥', detail: 'Painted the corner — Chase swing, Strike!' };
+    return { type: 'ball', label: 'BALL', emoji: '👀', detail: 'Just outside — Ball!' };
+  }
+
+  const greenLightBonus = hitterGreenLight; // on 3-0
+
+  if (zoneMatch && timingMatch) {
+    if (greenLightBonus) return { type: 'homerun', label: 'HOME RUN!', emoji: '💥', detail: 'Green Light + Perfect Rip = GONE!!' };
+    return { type: 'homerun', label: 'HOME RUN!', emoji: '💥', detail: 'Perfect location + perfect timing — GONE!' };
+  }
+
+  if (zoneMatch && !timingMatch) {
+    if (strikes === 2 && !greenLightBonus) return { type: 'foul', label: 'FOUL BALL', emoji: '⚾', detail: 'Right location, wrong timing — Foul off!' };
+    return { type: 'single', label: 'BASE HIT!', emoji: '🟢', detail: 'Right zone, off-timing — Base hit up the middle!' };
+  }
+
+  if (!zoneMatch && adjacentMatch && timingMatch) {
+    return { type: 'out_contact', label: greenLightBonus ? 'BASE HIT!' : 'IN PLAY — OUT', emoji: greenLightBonus ? '🟢' : '🧤', detail: greenLightBonus ? 'Green Light saves it — Single!' : 'Off location — Weak grounder to short' };
+  }
+
+  if (!zoneMatch && adjacentMatch && !timingMatch) {
+    return { type: 'strike', label: 'STRIKE!', emoji: '🔥', detail: 'Near miss — late swing, Strike!' };
+  }
+
+  // Total miss
+  return { type: 'strike', label: 'STRIKE!', emoji: '🔥', detail: 'Way off — Strike!' };
+}
+
+function applyResult(result) {
+  const logEntry = {
+    pitcherZone: S.pitcherZone,
+    pitcherSpeed: S.pitcherSpeed,
+    hitterZone: S.hitterZone,
+    result: result,
+  };
+
+  const old = S.pitchLog.slice(-4);
+  S.pitchLog = [...old, logEntry];
+
+  if (result.type === 'homerun') {
+    // Count runs based on bases (batter + any runners)
+    let runs = 1 + S.bases.filter(Boolean).length;
+    S.score.hitter += runs;
+    S.bases = [false, false, false];
+    resetCount();
+  } else if (result.type === 'single') {
+    advanceBases(1);
+    resetCount();
+  } else if (result.type === 'out_contact' && result.label === 'BASE HIT!') {
+    advanceBases(1);
+    resetCount();
+  } else if (result.type === 'out_contact') {
+    S.outs++;
+    S.bases = [false, false, false];
+    resetCount(true);
+  } else if (result.type === 'strike') {
+    S.strikes++;
+    if (S.strikes >= 3) {
+      S.outs++;
+      resetCount(true);
+    }
+  } else if (result.type === 'ball') {
+    S.balls++;
+    if (S.balls >= 4) {
+      advanceBases(1, true); // walk
+      resetCount(true);
+      S.result = { ...result, label: 'WALK!', emoji: '🚶', detail: 'Ball four — Take your base!' };
+      S.phase = 'result';
+      return;
+    }
+  } else if (result.type === 'foul') {
+    if (S.strikes < 2) S.strikes++;
+    // foul with 2 strikes does nothing
+  }
+
+  if (S.outs >= 3) {
+    endHalf();
+  }
+
+  S.result = result;
+  S.phase = 'result';
+}
+
+function advanceBases(n, walk = false) {
+  // Simple advance: push runners
+  let newBases = [...S.bases];
+  if (walk) {
+    // Only advance if forced
+    if (newBases[0]) {
+      if (newBases[1]) {
+        if (newBases[2]) {
+          // Score a run — hitter always bats
+          S.score.hitter += 1;
+        }
+        newBases[2] = true;
+      }
+      newBases[1] = true;
+    }
+    newBases[0] = true;
+  } else {
+    // Hit: score anyone who crosses home, advance all
+    for (let i = 2; i >= 0; i--) {
+      if (newBases[i]) {
+        if (i + n >= 3) {
+          S.score.hitter += 1;
+          newBases[i] = false;
+        } else {
+          newBases[i] = false;
+          newBases[i + n] = true;
+        }
+      }
+    }
+    newBases[0] = true; // batter reaches
+  }
+  S.bases = newBases;
+}
+
+function resetCount(keepBases = false) {
+  S.balls = 0; S.strikes = 0;
+  if (!keepBases) {} // bases persist
+  S.pitcherZone = null; S.pitcherSpeed = null; S.pitcherNibble = false;
+  S.hitterZone = null; S.hitterTiming = null; S.hitterGreenLight = false;
+}
+
+function endHalf() {
+  S.bases = [false, false, false];
+  S.outs = 0; S.balls = 0; S.strikes = 0;
+  if (S.half === 'top') {
+    S.half = 'bottom';
+  } else {
+    S.inning++;
+    S.half = 'top';
+    if (S.inning > S.maxInnings) {
+      S.phase = 'gameover';
+      return;
+    }
+  }
+}
+
+function startNextPitch() {
+  S.pitcherZone = null; S.pitcherSpeed = null; S.pitcherNibble = false;
+  S.hitterZone = null; S.hitterTiming = null; S.hitterGreenLight = false;
+  if (S.phase === 'gameover') return;
+  S.phase = 'pitcher';
+  render();
+  return;
+}
+
+// ---- RENDER ----
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = buildHTML();
+  bindEvents();
+}
+
+function buildHTML() {
+  let html = '';
+  html += buildFsButton();
+  html += buildScoreboard();
+  if (S.phase !== 'gameover') html += buildPhaseBanner();
+
+  if (S.phase === 'pitcher') html += buildPitcherPanel();
+  else if (S.phase === 'fog') html += buildFogScreen();
+  else if (S.phase === 'hitter') html += buildHitterPanel();
+  else if (S.phase === 'result') html += buildResultPanel();
+  else if (S.phase === 'gameover') html += buildGameOver();
+
+  if (S.pitchLog.length > 0) html += buildPitchLog();
+  return html;
+}
+
+
+function buildFsButton() {
+  const isFs = !!document.fullscreenElement;
+  return `<button class="fs-btn" id="btn-fs" title="${isFs ? 'Exit Fullscreen' : 'Fullscreen'}">${isFs ? '✕' : '⛶'}</button>`;
+}
+
+function buildScoreboard() {
+  const { score, balls, strikes, outs, inning, half, bases } = S;
+
+  const ballDots = [0,1,2,3].map(i => `<span class="dot balls ${i < balls ? 'lit' : ''}"></span>`).join('');
+  const strikeDots = [0,1].map(i => `<span class="dot strikes ${i < strikes ? 'lit' : ''}"></span>`).join('');
+  const outDots = [0,1].map(i => `<span class="dot outs ${i < outs ? 'lit' : ''}"></span>`).join('');
+
+  const baseDot = (b, active) => `<span style="display:inline-block;width:10px;height:10px;background:${active ? 'var(--amber)' : 'var(--navy3)'};border:1.5px solid ${active ? 'var(--amber)' : 'rgba(255,255,255,0.15)'};transform:rotate(45deg);margin:2px;${active ? 'box-shadow:0 0 6px var(--amber)' : ''}"></span>`;
+
+  return `<div class="scoreboard">
+    <div class="sb-title">🥎 Fastpitch Duel — ${S.maxInnings} Innings</div>
+    <div class="sb-scores">
+      <div class="team-score">
+        <span class="team-name">🥎 PITCHER</span>
+        <span class="score-num">${score.pitcher}</span>
+      </div>
+      <span class="vs">VS</span>
+      <div class="team-score">
+        <span class="team-name">🏏 BATTER</span>
+        <span class="score-num">${score.hitter}</span>
+      </div>
+    </div>
+    <div class="sb-count">
+      <div class="count-item">
+        <span class="count-label">BALLS</span>
+        <div class="count-dots">${ballDots}</div>
+      </div>
+      <div class="count-item">
+        <span class="count-label">STRIKES</span>
+        <div class="count-dots">${strikeDots}</div>
+      </div>
+      <div class="count-item">
+        <span class="count-label">OUTS</span>
+        <div class="count-dots">${outDots}</div>
+      </div>
+      <div class="count-item">
+        <span class="count-label">BASES</span>
+        <div style="display:flex;flex-direction:column;align-items:center;margin-top:2px;">
+          <div>${baseDot(3, bases[2])}</div>
+          <div>${baseDot(2, bases[1])} &nbsp; ${baseDot(1, bases[0])}</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildPhaseBanner() {
+  const { half, inning, phase } = S;
+  const role = half === 'top' ? '🥎 Pitcher attacking' : '🏏 Batter attacking';
+  const phaseLabels = { pitcher: "PITCHER'S TURN", fog: 'HAND IT OVER', hitter: "BATTER'S TURN", result: 'RESULT' };
+  return `<div class="phase-banner">
+    <span class="phase-label">${phaseLabels[phase] || ''}</span>
+    <span class="inning-info">INN ${inning} &nbsp;·&nbsp; ${half === 'top' ? '▲' : '▼'} &nbsp;·&nbsp; ${role}</span>
+  </div>`;
+}
+
+function buildZoneGrid(selectedZone, disabled = false) {
+  const zones = ZONES;
+  let html = `<div style="position:relative;padding-left:52px;">
+    <div class="zone-label-row">
+      <div style="width:52px;margin-left:-52px"></div>
+      <div class="zone-col-label">INSIDE</div>
+      <div class="zone-col-label">MIDDLE</div>
+      <div class="zone-col-label">OUTSIDE</div>
+    </div>
+    <div style="position:relative;">
+      <div class="zone-side-labels">
+        <span class="zone-row-label">HIGH</span>
+        <span class="zone-row-label">MID</span>
+        <span class="zone-row-label">LOW</span>
+      </div>
+      <div class="zone-grid">`;
+  zones.forEach(z => {
+    const sel = selectedZone === z.id ? 'selected' : '';
+    const dis = disabled ? 'disabled' : '';
+    const center = z.id === 5 ? 'zone-center' : '';
+    html += `<button class="zone-btn ${sel} ${center}" data-zone="${z.id}" ${dis}>
+      ${z.id}
+      <span class="zone-name">${z.name}</span>
+    </button>`;
+  });
+  html += `</div></div></div>`;
+  return html;
+}
+
+function buildPitcherPanel() {
+  const { pitcherZone, pitcherSpeed, pitcherNibble } = S;
+  const showNibble = S.strikes === 2; // 0-2 count
+  const nibbleTag = showNibble ? `<span class="situation-tag tag-nibble">⚠️ 0-2 COUNT — WASTE PITCH AVAILABLE</span>` : '';
+
+  const PITCHES = [
+    { name: 'Fastball',     cat: 'fast',   emoji: '🔥', tip: 'Pure heat' },
+    { name: 'Rise Ball',    cat: 'fast',   emoji: '📈', tip: 'Rises at plate' },
+    { name: 'Drop Ball',    cat: 'break',  emoji: '📉', tip: 'Dives down' },
+    { name: 'Curve',        cat: 'break',  emoji: '🌀', tip: 'Breaks lateral' },
+    { name: 'Slider',       cat: 'break',  emoji: '↗️', tip: 'Late sharp break' },
+    { name: 'Circle Change',cat: 'offspd', emoji: '🔵', tip: 'Same arm, slow' },
+  ];
+  const speeds = PITCHES.map(p => p.name);
+  const speedBtns = PITCHES.map(p =>
+    `<button class="btn btn-speed ${pitcherSpeed === p.name ? 'selected' : ''}" data-speed="${p.name}">
+      <span class="pitch-emoji">${p.emoji}</span>
+      <span class="pitch-name">${p.name}</span>
+      <span class="pitch-tip">${p.tip}</span>
+    </button>`
+  ).join('');
+
+  const canLock = pitcherZone !== null && (pitcherSpeed !== null || pitcherNibble);
+
+  return `<div class="card">
+    <div class="card-title">🥎 Select Your Pitch</div>
+    ${nibbleTag}
+    ${buildZoneGrid(pitcherZone)}
+    <div class="divider"></div>
+    <div class="card-title" style="margin-top:10px">PITCH SELECTION</div>
+    <div class="btn-row cols-2 pitch-grid">${speedBtns}</div>
+    ${showNibble ? `<button class="btn btn-danger" id="btn-nibble" style="width:100%;margin-bottom:10px;${pitcherNibble ? 'background:rgba(231,76,60,0.25);border-color:var(--red)' : ''}">
+      ${pitcherNibble ? '✅ Waste Pitch: ON (Just Outside)' : '💡 Waste Pitch — Go Outside Zone'}
+    </button>` : ''}
+  </div>
+  <button class="btn btn-primary btn-big" id="btn-lock" ${canLock ? '' : 'disabled'}>🔒 Lock In — Pass to Batter</button>
+  <p class="helper-text">Select location + pitch type, then pass the device</p>`;
+}
+
+function buildFogScreen() {
+  return `<div class="fog-screen">
+    <span class="fog-icon">🫥</span>
+    <div class="fog-title">PITCH LOCKED IN</div>
+    <p class="fog-sub">Pass the device to the Batter.<br>Don't peek at the pitcher's selection!</p>
+    <button class="btn btn-primary" id="btn-reveal" style="width:100%">👀 I'm the Batter — Show My Panel</button>
+  </div>`;
+}
+
+function buildHitterPanel() {
+  const { hitterZone, hitterTiming, balls, strikes } = S;
+  const greenLight = balls === 3 && strikes === 0;
+  const glTag = greenLight ? `<span class="situation-tag tag-greenlight">🟢 3-0 COUNT — GREEN LIGHT!</span>` : '';
+  const canSwing = hitterZone !== null && hitterTiming !== null;
+
+  const TIMINGS = [
+    { val: 'fast',   label: '⚡ Fast',     sub: 'Fastball / Rise' },
+    { val: 'break',  label: '🌀 Breaking', sub: 'Drop / Curve / Slider' },
+    { val: 'offspd', label: '🔵 Off-Speed',sub: 'Circle Change' },
+  ];
+  const timingBtns = TIMINGS.map(t =>
+    `<button class="btn btn-ghost timing-btn ${hitterTiming === t.val ? 'selected' : ''}" data-timing="${t.val}">
+      <span class="timing-label">${t.label}</span>
+      <span class="timing-sub">${t.sub}</span>
+    </button>`
+  ).join('');
+
+  return `<div class="card">
+    <div class="card-title">🏏 Pick Your Swing</div>
+    ${glTag}
+    ${buildZoneGrid(hitterZone)}
+    <div class="divider"></div>
+    <div class="card-title" style="margin-top:10px">TIMING GUESS</div>
+    <div class="btn-row cols-3 timing-grid">${timingBtns}</div>
+  </div>
+  <button class="btn btn-primary btn-big" id="btn-swing" ${canSwing ? '' : 'disabled'}>🏏 SWING!</button>
+  <p class="helper-text">Read the spin — pick your spot</p>`;
+}
+
+function buildResultPanel() {
+  const { result, balls, strikes, outs, phase } = S;
+  if (!result) return '';
+
+  const typeClass = {
+    homerun: 'result-hr', single: 'result-hit', out_contact: outs >= 3 ? 'result-out' : 'result-out',
+    strike: 'result-strike', ball: 'result-ball', foul: 'result-foul'
+  }[result.type] || 'result-ball';
+
+  const extra = outs >= 3 ? `<div style="margin-top:8px;font-size:11px;color:var(--red);letter-spacing:2px">3 OUTS — HALF INNING OVER</div>` : '';
+  const reveals = `
+    <div style="margin:12px 0;padding:10px;background:rgba(0,0,0,0.3);border-radius:4px;font-size:11px;letter-spacing:1px;color:var(--chalk2);">
+      <div>📍 PITCH: Zone ${S.pitcherZone} (${ZONES.find(z=>z.id===S.pitcherZone)?.name}) &nbsp;·&nbsp; ${S.pitcherSpeed || 'Waste Pitch'}</div>
+      <div>🏏 SWING: Zone ${S.hitterZone} (${ZONES.find(z=>z.id===S.hitterZone)?.name}) &nbsp;·&nbsp; ${S.hitterTiming}</div>
+    </div>`;
+
+  return `<div class="result-display ${typeClass}">
+    <span class="result-emoji">${result.emoji}</span>
+    <div class="result-headline">${result.label}</div>
+    <div class="result-detail">${result.detail}</div>
+    ${extra}
+  </div>
+  ${reveals}
+  <button class="btn btn-primary btn-big" id="btn-next">▶ Next Pitch</button>`;
+}
+
+function buildGameOver() {
+  const { score } = S;
+  const pitcherWins = score.pitcher > score.hitter;
+  const tie = score.pitcher === score.hitter;
+  const winner = tie ? "IT'S A TIE!" : (pitcherWins ? "🥎 PITCHER WINS!" : "🏏 BATTER WINS!");
+  const sub = tie ? "Great battle — extra innings?" : `Final Score: ${score.pitcher} – ${score.hitter}`;
+  return `<div class="game-over">
+    <div style="font-size:56px;margin-bottom:8px">${tie ? '🤝' : pitcherWins ? '⚾' : '🏆'}</div>
+    <div class="game-over-title">${winner}</div>
+    <div class="game-over-sub">${sub}</div>
+    <button class="btn btn-primary" id="btn-newgame" style="width:100%;">🔄 Play Again</button>
+  </div>
+  <div style="text-align:center;margin-top:10px;">
+    <button class="btn btn-ghost" id="btn-innings" style="font-size:11px;padding:6px 14px;">
+      Change Innings (now: ${S.maxInnings})
+    </button>
+  </div>`;
+}
+
+function buildPitchLog() {
+  if (S.pitchLog.length === 0) return '';
+  const entries = S.pitchLog.slice().reverse().map(e => {
+    const pz = ZONES.find(z=>z.id===e.pitcherZone);
+    const hz = ZONES.find(z=>z.id===e.hitterZone);
+    const resCode = { homerun:'HR', single:'HIT', out_contact:'OUT', strike:'K', ball:'B', foul:'F' }[e.result.type] || '?';
+    return `<div class="log-entry">
+      <span>${pz?.name || '?'} · ${e.pitcherSpeed || 'Waste Pitch'}</span>
+      <span class="log-result log-result-${resCode}">${resCode}</span>
+    </div>`;
+  }).join('');
+  return `<div class="pitch-log">
+    <div class="log-title">📋 PITCH LOG</div>
+    ${entries}
+  </div>`;
+}
+
+
+// Fast touch handler: fires on touchend to avoid 300ms click delay
+function onTap(el, fn) {
+  let touched = false;
+  el.addEventListener('touchend', (e) => {
+    e.preventDefault(); // prevent ghost click
+    touched = true;
+    fn(e);
+  }, { passive: false });
+  el.addEventListener('click', (e) => {
+    if (!touched) fn(e);
+    touched = false;
+  });
+}
+
+function bindEvents() {
+
+  // ── Fullscreen toggle ──
+  function updateFsIcon() {
+    const btn = document.getElementById('btn-fs');
+    if (btn) btn.textContent = document.fullscreenElement ? '✕' : '⛶';
+  }
+  document.addEventListener('fullscreenchange', updateFsIcon);
+  document.addEventListener('webkitfullscreenchange', updateFsIcon);
+
+  const fsBtn = document.getElementById('btn-fs');
+  if (fsBtn) {
+    fsBtn.addEventListener('click', () => {
+      const el = document.documentElement;
+      if (!document.fullscreenElement) {
+        (el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen).call(el);
+      } else {
+        (document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen).call(document);
+      }
+    });
+  }
+
+  // Zone selection — onTap for instant touch response
+  document.querySelectorAll('[data-zone]').forEach(btn => {
+    onTap(btn, () => {
+      const z = parseInt(btn.dataset.zone);
+      if (S.phase === 'pitcher') { S.pitcherZone = z; S.pitcherNibble = false; }
+      else if (S.phase === 'hitter') { S.hitterZone = z; }
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-speed]').forEach(btn => {
+    onTap(btn, () => {
+      S.pitcherSpeed = btn.dataset.speed;
+      S.pitcherNibble = false;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-timing]').forEach(btn => {
+    onTap(btn, () => {
+      S.hitterTiming = btn.dataset.timing;
+      render();
+    });
+  });
+
+  const lock = document.getElementById('btn-lock');
+  if (lock) onTap(lock, () => { S.phase = 'fog'; render(); });
+
+  const reveal = document.getElementById('btn-reveal');
+  if (reveal) onTap(reveal, () => { S.hitterGreenLight = (S.balls === 3 && S.strikes === 0); S.phase = 'hitter'; render(); });
+
+  const swing = document.getElementById('btn-swing');
+  if (swing) onTap(swing, () => {
+    const result = computeResult();
+    applyResult(result);
+    if (S.phase !== 'gameover') { S.phase = 'result'; }
+    render();
+  });
+
+  const next = document.getElementById('btn-next');
+  if (next) onTap(next, () => {
+    if (S.outs >= 3 && S.phase !== 'gameover') endHalf();
+    startNextPitch();
+  });
+
+  const nibble = document.getElementById('btn-nibble');
+  if (nibble) onTap(nibble, () => {
+    S.pitcherNibble = !S.pitcherNibble;
+    if (S.pitcherNibble) { S.pitcherSpeed = null; }
+    render();
+  });
+
+  const newgame = document.getElementById('btn-newgame');
+  if (newgame) onTap(newgame, () => {
+    const innings = S.maxInnings;
+    S = JSON.parse(JSON.stringify(INITIAL_STATE));
+    S.maxInnings = innings;
+    render();
+  });
+
+  const changeInnings = document.getElementById('btn-innings');
+  if (changeInnings) onTap(changeInnings, () => {
+    const options = [3, 6, 9];
+    const cur = options.indexOf(S.maxInnings);
+    S.maxInnings = options[(cur + 1) % options.length];
+    render();
+  });
+}
+
+// Re-render on fullscreen change to update icon
+document.addEventListener('fullscreenchange', render);
+document.addEventListener('webkitfullscreenchange', render);
+
+// Start
+render();
+</script>
+</body>
+</html>
